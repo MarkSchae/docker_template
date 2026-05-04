@@ -1,0 +1,47 @@
+# Code to build the different docker containers
+version: "3.8"
+
+services:
+# Building the container for the backend logic and dependencies. Builds runtime environment
+  app_backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    env_file:
+      - .env
+    tty: true
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "8000:8000" # Exposes backend to my machine on this port for local dev
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+# Getting/running the db container image already prebuilt.
+  db:
+    image: postgres:16
+    container_name: raw_sql_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+    ports:
+      - "5432:5432" # Exposes backend to my machine for local dev, use expose: 5432 when listening for requests from the browser
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db:/db
+# Redis cache
+  redis:
+    image: redis:7 # Pre-built redis image
+    container_name: redis_cache
+    restart: always
+    ports:
+      - "6379:6379" # Exposes backend to my machine for local dev
+    volumes:
+      - redis_data:/data
+# Persistent storage. # Saving the db data to a file on disk managed by docker for persistant data storage
+volumes:
+  db_data:
+  redis_data:

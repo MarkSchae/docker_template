@@ -1,0 +1,25 @@
+# .dockerignore
+# Security layer to protect against injecting the incorrect files into the docker container
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__/
+*.pyc
+
+# Env / secrets
+.env
+
+# Local dev junk
+node_modules/
+dist/
+build/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Docker files not needed in image
+docker-compose.yml

@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+# Set the working dir to /app. Can be refered to as .(root) now as apposed to /app
+WORKDIR /app 
+# Copy requirements packages and install/build in the docker container
+COPY requirements.txt /app 
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy neccessary files into the docker backend container
+COPY main.py /app
+COPY services /app/services
+COPY db/queries.py /app/db
+COPY utils /app/utils
+
+# Execute command to start server and accept connections
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
